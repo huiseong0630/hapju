@@ -2,8 +2,8 @@
  "name": "합주언제",
  "short_name": "합주언제",
  "display": "standalone",
- "background_color": "#f4bd2b",
- "theme_color": "#f4bd2b",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "lang": "ko",
  "icons": [
   {
