@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "app.web.hapjuwhen",
+   "sha256_cert_fingerprints": [
+    "70:BA:7E:76:29:70:82:7F:1B:3F:6C:9D:A6:38:4A:74:6B:22:05:18:18:A8:05:0A:E9:7B:A5:09:54:AE:93:B8"
+   ]
+  }
+ }
+]

@@ -42,3 +42,10 @@
 - 서버를 바꿔야 하면 `db/`에 다음 번호로 SQL 파일을 추가하고 `tests/server.mjs`에도 넣는다. 진짜 서버에는 희성이 적용한다. 적용한 다음에 합친다.
 - 하위 팀이 없는 밴드 전체의 id는 `all`, 두 팀이 같이 하면 `팀1+팀2`다.
 - 화면 글은 짧은 해요체로 쓴다. 다크 모드와 320px 폭에서도 본다.
+
+## 안드로이드 앱
+
+`android/`는 https://hapjuwhen.web.app 을 크롬으로 전체 화면에 띄우는 껍데기다(TWA). `main`에 합치면 앱 안 화면도 같이 바뀌어서, 아이콘이나 앱 이름을 바꿀 때만 APK를 다시 만든다.
+
+- 서명 키와 비밀번호는 저장소에 올리지 않는다. 희성이 갖고 있다. `android/key.properties`에 `file`, `storePassword`, `alias`를 적고 `cd android && gradle assembleRelease`로 빌드한다. 다시 만들 때는 `versionCode`를 1 올린다.
+- `assetlinks.json`은 이 앱이 우리 앱이라는 확인이다. 지우면 앱 위에 주소창이 생긴다.
