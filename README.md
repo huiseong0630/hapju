@@ -49,3 +49,9 @@
 
 - 서명 키와 비밀번호는 저장소에 올리지 않는다. 희성이 갖고 있다. `android/key.properties`에 `file`, `storePassword`, `alias`를 적고 `cd android && gradle assembleRelease`로 빌드한다. 다시 만들 때는 `versionCode`를 1 올린다.
 - `assetlinks.json`은 이 앱이 우리 앱이라는 확인이다. 지우면 앱 위에 주소창이 생긴다.
+
+## 알림 (웹 푸시)
+
+일정이나 공지가 바뀌면 DB 트리거가 `push_out`에 담고, 1분마다 서버 함수 `push`가 꺼내 보낸다. 공개 열쇠가 없으면(`hj_push_pub`이 비어 있으면) 앱은 알림 메뉴를 숨긴다.
+
+처음 켜는 순서: `db/012_push.sql` 적용, `functions/push` 배포(JWT 확인 끔), 함수를 한 번 불러 열쇠 만들기, `db/013_push_cron.sql` 적용, 앱 배포.
