@@ -41,7 +41,7 @@
         <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity" />
         <!-- 웹에서 보낸 알림을 크롬이 아니라 합주언제 이름으로 띄운다 -->
         <service
-            android:name="com.google.androidbrowserhelper.trusted.DelegationService"
+            android:name=".PushService"
             android:exported="true">
             <meta-data android:name="android.support.customtabs.trusted.SMALL_ICON" android:resource="@drawable/ic_bell" />
             <intent-filter>
