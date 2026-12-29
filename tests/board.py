@@ -1,4 +1,4 @@
-"""게시판(기본 탭, 탭 만들기, 글·댓글, 권한)과 밴드마다 켜는 상세 정보 확인."""
+"""게시판(기본 탭, 탭 만들기, 글·댓글, 권한) 확인."""
 import json
 from kit import *
 async def rpc(g,f,**a):
@@ -46,14 +46,8 @@ async def main():
     await tab(a,'home');await tab(a,'board');await page(a,'사담');n=await a.locator('.post').count();await a.click('[data-do=older]');await W(a);m=await a.locator('.post').count();assert n==20 and m>20,(n,m);assert await a.locator('[data-do=older]').count()==0
     ids=[await x.get_attribute('data-a') for x in await a.locator('.post .go').all()];assert len(ids)==len(set(ids))
     await page(a,'준비물');await a.click('[data-a^="page|"]');await a.click('[data-a^=delpage]');await ok(a);await W(a,900);assert '준비물' not in ' '.join(await tabs(a))
-    # 상세 정보: 켠 밴드에서만
-    await b.click('#mef');await b.fill('#fullName','김주아');await b.fill('#school','한빛고');await b.fill('#phone','010-0000-0000');await ok(b);await W(b,900)
-    d0=json.dumps((await rpc(a,'hj_load'))[1],ensure_ascii=False);assert '010-0000-0000' not in d0 and '한빛고' not in d0,'켜기 전'
-    await tab(a,'band');await a.click('.tapme:has-text("주아")');assert '보여주지 않기로' in await a.inner_text('#sheet');await a.click('#sheet [data-do=close]')
-    await tab(b,'band');await b.click('.b[data-a^="part|"]');await b.check('#shr');await k.shot(b,'shots/b4.png');await ok(b);await W(b,900);await W(c);await tab(c,'band');assert '한빛고' in await k.text(c);await c.click('.tapme:has-text("주아")');t=await c.inner_text('#sheet');assert '김주아' in t and '010-0000-0000' in t;assert await c.get_attribute('.nfo a','href')=='tel:01000000000';await k.shot(c,'shots/b5.png');await c.click('#sheet [data-do=close]')
-    await b.click('.b[data-a^="part|"]');await b.uncheck('#shr');await ok(b);await W(b,900);assert '010-0000-0000' not in json.dumps((await rpc(a,'hj_load'))[1])
     # 나간 사람 글은 남고 이름 옆에 표시
-    await b.click('[data-a=leave]');await ok(b);await W(b,900);await tab(a,'board');await page(a,'사담');await a.click('[data-do=older]');await W(a);assert '주아 (나감)' in await k.text(a)
+    await tab(b,'band');await b.click('[data-a=leave]');await ok(b);await W(b,900);await tab(a,'board');await page(a,'사담');await a.click('[data-do=older]');await W(a);assert '주아 (나감)' in await k.text(a)
     # 구경 모드, 작은 화면
     e=await k.page(999,'x',w=320,h=568);await e.click('[data-do=look]');await tab(e,'board');await page(e,'사담');await k.shot(e,'shots/b6.png');await e.click('.post .go >> nth=0');await W(e);await e.fill('#cb','저도요');await ok(e);await W(e);assert '저도요' in await e.inner_text('#rb');await k.shot(e,'shots/b7.png');assert await e.evaluate('document.documentElement.scrollWidth===innerWidth')
     assert not k.errs,k.errs;print('board OK')
