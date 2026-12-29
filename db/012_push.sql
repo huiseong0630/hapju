@@ -12,11 +12,12 @@ create table public.push_key(one boolean primary key default true check (one), p
 create table public.push_out(
   id bigint generated always as identity primary key,
   space_id uuid not null references public.spaces(id) on delete cascade,
-  kind text not null check (kind in ('new','change','cancel','notice','eve')),
+  kind text not null check (kind in ('new','change','cancel','notice','eve','mention')),
   key text not null,
   docs text[] not null,
   data jsonb not null,
   actor uuid,
+  to_users uuid[], -- 있으면 이 사람들한테만
   due timestamptz not null,
   sent_at timestamptz);
 create unique index push_out_wait on public.push_out(space_id, kind, key) where sent_at is null;
@@ -109,14 +110,14 @@ begin
     returning *),
   t as (
     select c.*, s.name as team, coalesce(nullif(c.data->>'title', ''), '합주') as what,
-      case when c.kind <> 'notice' then hj.when_ko(c.data) || coalesce(', ' || nullif(c.data->>'place', ''), '') || case when cardinality(c.docs) > 1 then ' 외 ' || cardinality(c.docs) - 1 || '번' else '' end end as line
+      case when c.kind not in ('notice','mention') then hj.when_ko(c.data) || coalesce(', ' || nullif(c.data->>'place', ''), '') || case when cardinality(c.docs) > 1 then ' 외 ' || cardinality(c.docs) - 1 || '번' else '' end end as line
     from c join public.spaces s on s.id = c.space_id
-    where c.kind = 'notice' or c.kind = 'eve' and hj.at_ko(c.data) > now() or hj.at_ko(c.data) > now())
+    where case when c.kind in ('notice','mention') then true else hj.at_ko(c.data) > now() end)
   select jsonb_agg(jsonb_build_object('id', p.id, 'endpoint', p.endpoint, 'p256dh', p.p256dh, 'auth', p.auth, 'msg', jsonb_build_object(
     't', left(case t.kind when 'new' then t.team || ', ' || t.what || ' 잡혔어요' when 'change' then t.team || ', ' || t.what || ' 일정이 바뀌었어요' when 'cancel' then t.team || ', ' || t.what || ' 취소됐어요'
-      when 'eve' then '내일 ' || t.team || ' ' || t.what || ' 있어요' else t.team || ' 공지' end, 80),
+      when 'mention' then coalesce(t.data->>'by', '누가') || '님이 나를 불렀어요 (' || t.team || ')' when 'eve' then '내일 ' || t.team || ' ' || t.what || ' 있어요' else t.team || ' 공지' end, 80),
     'b', left(coalesce(t.line, t.data->>'text'), 200), 's', t.space_id, 'g', t.space_id || '/' || t.key))) into r
-  from t cross join lateral hj.push_to(t.space_id, t.data, t.kind = 'eve') x join public.pushes p on p.user_id = x.u
+  from t cross join lateral (select w.u from hj.push_to(t.space_id, t.data, t.kind = 'eve') w where t.to_users is null or w.u = any (t.to_users)) x join public.pushes p on p.user_id = x.u
   where x.u is distinct from t.actor;
   return coalesce(r, '[]'::jsonb);
 end $$;

@@ -33,7 +33,7 @@ async def main():
     await a.click('[data-a=page].tape');await a.fill('#gn','사담');await ok(a);await W(a);assert '이미' in await a.inner_text('#cl');await a.fill('#gn','준비물');await a.check('#ga');await k.shot(a,'shots/b3.png');await ok(a);await W(a,900);assert '준비물' in ' '.join(await tabs(a)) and '관리자만' in await k.text(a)
     await W(b);await page(b,'준비물');assert await b.locator('.in>.sp .b:has-text("글쓰기")').count()==0
     pid=[g for g in (await rpc(b,'hj_board',p_id='',p_val=''))[1]['pages'] if g['name']=='준비물'][0]['id']
-    for f,x,e in [('hj_write',dict(p_act='post',p_id=pid,p_val='몰래'),'admin_only'),('hj_page',dict(p_act='add',p_id='',p_val='내탭'),'leader_only'),('hj_page',dict(p_act='del',p_id=pid,p_val=''),'leader_only'),('hj_write',dict(p_act='edit',p_id='x',p_val='z'),'gone')]:
+    for f,x,e in [('hj_write',dict(p_act='post',p_id=pid,p_val='몰래'),'admin_only'),('hj_page',dict(p_act='add',p_id='',p_val='내탭'),'admin_only'),('hj_page',dict(p_act='del',p_id=pid,p_val=''),'admin_only'),('hj_write',dict(p_act='edit',p_id='x',p_val='z'),'gone')]:
       r=await rpc(b,f,**x);assert r[0]==400 and r[1]['message']==e,(f,r)
     # 다른 밴드 사람은 못 읽고 못 쓴다
     post=(await rpc(b,'hj_board',p_id=[g['id'] for g in (await rpc(b,'hj_board',p_id='',p_val=''))[1]['pages']][0],p_val=''))[1]['posts'][0]['id'];sp=await b.evaluate("localStorage.getItem('hj-cur')")
