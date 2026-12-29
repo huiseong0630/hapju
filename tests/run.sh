@@ -2,7 +2,7 @@
 # 전부: bash tests/run.sh   하나만: bash tests/run.sh kind
 # 처음 한 번: cd tests && npm install && pip install playwright && playwright install chromium
 cd "$(dirname "$0")"; mkdir -p shots
-for t in ${@:-login kakao profile period board sub kind lead qa drag ui}; do
+for t in ${@:-login kakao profile period board bands sub kind lead qa drag ui}; do
   node server.mjs > shots/server.log 2>&1 & S=$!
   for i in $(seq 40); do curl -s -o /dev/null localhost:8123/ && break; sleep .5; done
   echo "== $t"; python3 $t.py; R=$?; kill $S; wait $S 2>/dev/null
