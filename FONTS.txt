@@ -1,0 +1,5 @@
+글꼴 (SIL Open Font License 1.1, https://openfontlicense.org)
+darak.woff2        다락 넓쩍체 (DaLock Wide), 미니창고 다락
+nadeuri.woff2      학교안심 나들이, KERIS
+paperlogy-*.woff2  페이퍼로지, 이주임 x 김도균
+digits.woff2       페이퍼로지 Black에서 숫자와 영문만 추려 높이를 맞춘 수정본
