@@ -1,0 +1,29 @@
+name: hapjuwhen.web.app 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: hosting
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: hapju-519210
+          workload_identity_provider: projects/189003089717/locations/global/workloadIdentityPools/github/providers/hapju
+          service_account: hapju-deploy@hapju-519210.iam.gserviceaccount.com
+      - run: npx --yes firebase-tools@14 deploy --only hosting --project hapju-519210 --non-interactive
