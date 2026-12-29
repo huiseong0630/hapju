@@ -10,6 +10,7 @@ await db.exec(fs.readFileSync('../db/010_board.sql','utf8'));
 await db.exec(fs.readFileSync('../db/011_scope_rename.sql','utf8'));
 await db.exec(fs.readFileSync('../db/012_push.sql','utf8'));
 await db.exec(fs.readFileSync('../db/014_board_more.sql','utf8'));
+await db.exec(fs.readFileSync('../db/015_fixes.sql','utf8'));
 await db.exec('grant usage on schema public to anon,authenticated');console.log('migrated');
 const T={'.js':'text/javascript','.html':'text/html;charset=utf-8','.woff2':'font/woff2'},S=new Map();
 const STUB=`window.supabase={createClient:()=>{const g=()=>JSON.parse(localStorage.getItem('stub')||'null'),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1]))));return{
