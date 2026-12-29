@@ -26,4 +26,10 @@ jobs:
           project_id: hapju-519210
           workload_identity_provider: projects/189003089717/locations/global/workloadIdentityPools/github/providers/hapju
           service_account: hapju-deploy@hapju-519210.iam.gserviceaccount.com
-      - run: npx --yes firebase-tools@14 deploy --only hosting --project hapju-519210 --non-interactive
+      - name: 배포 (구글 쪽이 잠깐 멈추면 다시)
+        run: |
+          for i in 1 2 3 4; do
+            npx --yes firebase-tools@14 deploy --only hosting --project hapju-519210 --non-interactive && exit 0
+            sleep $((i * 20))
+          done
+          exit 1

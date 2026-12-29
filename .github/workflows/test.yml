@@ -1,0 +1,74 @@
+name: 테스트
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  push:
+    branches: [test]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event.action != 'closed'
+    name: 테스트 (${{ matrix.t }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Seoul
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ["login kakao profile", "period board bands", "sub kind lead", "qa drag ui"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: cd tests && npm install --no-audit --no-fund && pip install playwright pillow && playwright install --with-deps chromium
+      - run: bash tests/run.sh ${{ matrix.t }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 화면-${{ strategy.job-index }}
+          path: tests/shots
+
+  site:
+    # 다른 사람이 복사해 간 저장소에서 온 PR은 주소를 안 만든다
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    name: 테스트 주소
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: test-site
+      cancel-in-progress: false
+    env:
+      N: ${{ github.event.pull_request.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: 만들어서 gh-pages 브랜치에 올리기
+        run: |
+          dir=test; label="테스트"
+          if [ -n "$N" ]; then dir="pr-$N"; label="PR #$N 테스트"; fi
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages:refs/remotes/origin/gh-pages
+          git worktree add --detach ../pages origin/gh-pages
+          rm -rf "../pages/$dir"
+          if [ "${{ github.event.action }}" != "closed" ]; then node tests/site/build.mjs "../pages/$dir" "$label"; fi
+          cd ../pages
+          git add -A
+          git diff --cached --quiet || git commit -qm "$dir"
+          for i in 1 2 3; do git push origin HEAD:gh-pages && exit 0; git pull --rebase origin gh-pages; done
+          exit 1
+      - name: PR에 주소 달기
+        if: github.event.action == 'opened' || github.event.action == 'reopened'
+        run: gh pr comment "$N" --repo "$GITHUB_REPOSITORY" --body "테스트 주소 https://huiseong0630.github.io/hapju/pr-$N/ (1~2분 뒤에 열려요. 가짜 계정이라 진짜 데이터는 안 건드려요)"
