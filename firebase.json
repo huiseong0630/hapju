@@ -1,0 +1,12 @@
+{
+ "hosting": {
+  "site": "hapjuwhen",
+  "public": ".",
+  "ignore": ["firebase.json", "**/.*", "db/**", "functions/**", "README.md"],
+  "headers": [
+   {"source": "**/*.@(html|js|json)", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
+   {"source": "/", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
+   {"source": "**/*.woff2", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000"}]}
+  ]
+ }
+}
