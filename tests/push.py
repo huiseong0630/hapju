@@ -21,6 +21,13 @@ async def main():
       await g.context.add_init_script(FAKE);await g.reload();await W(g,1200);assert '알림으로 알려 줄까요' in await k.text(g),await k.text(g)
       if nm=='주아': await k.shot(g,'shots/p1.png')
       await g.click('.memo [data-do=pushon]');await g.wait_for_selector('#toast:has-text("알림을 켰어요")');assert '알려 줄까요' not in await g.inner_text('#v');names[await g.evaluate('SB.endpoint')]=nm
+    # 안드로이드: 켜자마자 팝업 안내가 뜨고, 연습 알림은 서버를 거치지 않는다. 다른 기기에는 안 뜬다
+    assert not await a.evaluate("document.querySelector('#sheet').open")
+    o=await k.b.new_context(viewport={'width':390,'height':844},user_agent='Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36',storage_state=await gs[1].context.storage_state());await o.add_init_script(FAKE+";ServiceWorkerRegistration.prototype.showNotification=async function(t,x){window.NT=[t,x.body]}")
+    g=await o.new_page();g.set_default_timeout(5000);g.on('pageerror',lambda e:k.errs.append(str(e)));await g.goto(k.U);await W(g,1200);await g.evaluate("localStorage.setItem('hj-push','')");await g.reload();await W(g,1200)
+    await g.click('.memo [data-do=pushon]');await g.wait_for_selector('#sheet h2:has-text("화면 위에 뜨게 하기")');await W(g);await k.shot(g,'shots/p3.png');await g.click('[data-do=pushtry]');await W(g,300);assert (await g.evaluate('NT'))[0]=='연습 알림이에요';await g.click('#sheet [data-do=close]');await W(g)
+    await g.click('#mef');await g.locator('#pushbox').scroll_into_view_if_needed();await k.shot(g,'shots/p4.png');await g.click('[data-do=pushpop]');await W(g);assert '화면 위에 뜨게' in await g.inner_text('#sheet');await g.click('#sheet [data-do=close]');await W(g)
+    await g.click('#mef');await g.click('[data-do=pushoff]');await W(g);await o.close()
     b,c=gs[1:]
     D=lambda n:str(date.today()+timedelta(days=n))
     put=lambda g,i,d,col='events':rpc(g,'hj_put',p_token=tk,p_col=col,p_id=i,p_data=d)
