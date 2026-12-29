@@ -8,8 +8,9 @@ await db.exec(fs.readFileSync('../db/008_profile.sql','utf8'));
 await db.exec(fs.readFileSync('../db/009_poll_size.sql','utf8'));
 await db.exec(fs.readFileSync('../db/010_board.sql','utf8'));
 await db.exec(fs.readFileSync('../db/011_scope_rename.sql','utf8'));
+await db.exec(fs.readFileSync('../db/012_push.sql','utf8'));
 await db.exec('grant usage on schema public to anon,authenticated');console.log('migrated');
-const T={'.html':'text/html;charset=utf-8','.woff2':'font/woff2'},S=new Map();
+const T={'.js':'text/javascript','.html':'text/html;charset=utf-8','.woff2':'font/woff2'},S=new Map();
 const STUB=`window.supabase={createClient:()=>{const g=()=>JSON.parse(localStorage.getItem('stub')||'null'),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1]))));return{
 auth:{getSession:async()=>({data:{session:g()}}),signInWithIdToken:async({token,nonce})=>{const c=dec(token);const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce)))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==c.nonce)return{error:{message:'nonce'}};await fetch('/user?id='+c.sub);localStorage.setItem('stub',JSON.stringify({access_token:c.sub,user:{email:c.email,user_metadata:{name:c.name,picture:c.picture}}}));return{}},signOut:async()=>localStorage.removeItem('stub')},
 storage:{from:()=>({list:async()=>({data:[]}),remove:async()=>({}),upload:async(p,b)=>{window.UP=[p,b.size,b.type];return{}},getPublicUrl:p=>({data:{publicUrl:'https://x.test/'+p}})})},
@@ -18,6 +19,7 @@ let q=Promise.resolve();
 http.createServer((r,s)=>{const u=new URL(r.url,'http://x');
  if(u.pathname==='/sse'){const c=u.searchParams.get('c');s.writeHead(200,{'content-type':'text/event-stream'});s.write(':\n\n');(S.get(c)||S.set(c,new Set()).get(c)).add(s);r.on('close',()=>S.get(c).delete(s));return}
  if(u.pathname==='/bc'){for(const x of S.get(u.searchParams.get('c'))||[])x.write('data: 1\n\n');return s.end()}
+ if(u.pathname==='/sql'){let b='';r.on('data',d=>b+=d);r.on('end',()=>{q=q.then(()=>db.query(b)).then(o=>s.end(JSON.stringify(o.rows)),e=>{s.statusCode=400;s.end(e.message)})});return}
  if(u.pathname==='/user'){q=q.then(()=>db.query('insert into auth.users(id) values($1) on conflict do nothing',[u.searchParams.get('id')])).then(()=>s.end());return}
  if(u.pathname==='/supabase.js'){s.setHeader('content-type','text/javascript');return s.end(STUB)}
  if(u.pathname.startsWith('/rest/v1/rpc/')){let b='';r.on('data',d=>b+=d);r.on('end',()=>{q=q.then(async()=>{const f=u.pathname.split('/').pop().replace(/\W/g,''),a=JSON.parse(b),k=Object.keys(a);try{const o=await db.transaction(async t=>{const uid=(r.headers.authorization||'').slice(7);await t.query("select set_config('request.uid',$1,true)",[uid]);await t.query('set local role '+(uid?'authenticated':'anon'));return t.query(`select public.${f}(${k.map((x,i)=>`${x.replace(/\W/g,'')} => $${i+1}${x==='p_data'?'::jsonb':x==='p_person'?'::uuid':'::text'}`)}) r`,k.map(x=>x==='p_data'?JSON.stringify(a[x]):a[x]))});s.setHeader('content-type','application/json');s.end(JSON.stringify(o.rows[0].r===''?null:o.rows[0].r))}catch(e){s.statusCode=400;s.end(JSON.stringify({message:e.message}))}})});return}

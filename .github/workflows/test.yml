@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        t: ["login kakao profile", "period board scope bands", "sub kind lead", "qa drag ui"]
+        t: ["login kakao profile", "period board scope push bands", "sub kind lead", "qa drag ui"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
