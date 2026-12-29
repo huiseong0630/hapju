@@ -21,7 +21,7 @@ async def main():
     n=await g.locator('#pg .hd').count();N=await q.count();print('열',n,'칸',N,'처음',await cnt())
     m0=await cnt();await drag(n*2+1,n*6+4,n*4+2);print('저장후',await cnt())
     await drag(n*8,n*10+n-1);print('가로전체',await cnt())
-    await drag(n*8,n*10+n-1);print('다시(지우기)',await cnt());await g.screenshot(path='drag.png')
+    await drag(n*8,n*10+n-1);print('다시(지우기)',await cnt());await g.screenshot(path='shots/drag.png')
     await g.evaluate('scrollTo(0,0)');await drag(n*3+0,N-n,None,900)
     await b.close()
 asyncio.run(main())
