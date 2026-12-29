@@ -1,0 +1,10 @@
+<resources>
+    <color name="paper">#FFFFFF</color>
+    <color name="paper_dark">#1b1b1e</color>
+    <color name="splash">#FFFFFF</color>
+    <color name="icon_bg">#0f7b55</color>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://hapjuwhen.web.app\"}}]</string>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash</item>
+    </style>
+</resources>

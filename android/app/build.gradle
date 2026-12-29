@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+// 서명 키는 저장소에 없다. android/key.properties 를 만들어야 배포용으로 서명된다 (file, storePassword, alias)
+def keyFile = rootProject.file('key.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'app.web.hapjuwhen'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.web.hapjuwhen'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile file(key['file'])
+                storePassword key['storePassword']
+                keyAlias key['alias']
+                keyPassword key['storePassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keyFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility 17; targetCompatibility 17 }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4' }
