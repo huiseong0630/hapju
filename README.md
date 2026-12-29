@@ -54,7 +54,7 @@
 
 일정이나 공지가 바뀌면 DB 트리거가 `push_out`에 담고, 1분마다 서버 함수 `push`가 꺼내 보낸다. 공개 열쇠가 없으면(`hj_push_pub`이 비어 있으면) 앱은 알림 메뉴를 숨긴다.
 
-처음 켜는 순서: `db/012_push.sql` 적용, `functions/push` 배포(JWT 확인 끔), 함수를 한 번 불러 열쇠 만들기, `db/013_push_cron.sql`과 `db/014_board_more.sql`, `db/015_fixes.sql` 적용, 앱 배포.
+처음 켜는 순서: `db/012_push.sql` 적용, `functions/push` 배포(JWT 확인 끔), 함수를 한 번 불러 열쇠 만들기, `db/013_push_cron.sql`과 `db/014_board_more.sql`, `db/015_fixes.sql`, `db/016_gig_guests.sql` 적용, 앱 배포.
 
 ## 글꼴
 
