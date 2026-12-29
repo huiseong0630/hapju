@@ -6,6 +6,7 @@ await db.exec("insert into spaces(code) values('"+'a'.repeat(24)+"'); insert int
 await db.exec(fs.readFileSync('../db/002_team.sql','utf8'));await db.exec("insert into people(space_id,name,role,pin) select id,'가나','owner',extensions.crypt('1234',extensions.gen_salt('bf',4)) from spaces where code='"+'a'.repeat(24)+"'");await db.exec(fs.readFileSync('../db/003_login.sql','utf8'));await db.exec(fs.readFileSync('../db/005_parts.sql','utf8'));await db.exec(fs.readFileSync('../db/006_qa.sql','utf8'));await db.exec(fs.readFileSync('../db/007_lock_rename.sql','utf8'));
 await db.exec(fs.readFileSync('../db/008_profile.sql','utf8'));
 await db.exec(fs.readFileSync('../db/009_poll_size.sql','utf8'));
+await db.exec(fs.readFileSync('../db/010_band_contacts.sql','utf8'));
 await db.exec('grant usage on schema public to anon,authenticated');console.log('migrated');
 const T={'.html':'text/html;charset=utf-8','.woff2':'font/woff2'},S=new Map();
 const STUB=`window.supabase={createClient:()=>{const g=()=>JSON.parse(localStorage.getItem('stub')||'null'),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1]))));return{
