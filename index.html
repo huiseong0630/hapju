@@ -82,6 +82,13 @@ nav{display:flex}nav button{border:0;background:none;display:flex;align-items:ce
 .leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:12px}.leg i{width:22px;height:16px;border-radius:3px}.leg i+i{margin-left:8px}.leg .ph{margin-left:auto}@media(min-width:701px){.leg .ph{display:none}}
 .nm2{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}.nm2 button{border:0;background:var(--soft);color:var(--dim);min-height:40px;padding:0 15px;border-radius:20px}.nm2 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .best li{display:flex;gap:8px 14px;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.best li>.b{flex:none}.best h4{color:var(--dim);font-weight:500}.best li.h4{border:0;padding:14px 0 0}.best .top1 h3{font-size:19px}
+.periods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.periods .b{font-size:14px;padding:6px 0;border-radius:10px}
+.periods .b[aria-pressed=true]{background:var(--acc);color:#fff}
+@media(max-width:360px){.periods{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.b.repeat{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;font-size:15px;color:var(--act);background:color-mix(in srgb,var(--acc) 11%,var(--paper))}
+.repeat svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#toast .b{flex:none}
 /* 곡 */
 .sg>li{border-bottom:1px solid var(--line)}.sg button.go{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 0}.key2{text-align:right;font-weight:500}.key2 small{display:block;font-size:13px;font-weight:400;color:var(--dim)}.sg .go+.row{padding-bottom:12px;margin-top:-4px}.sg .b{min-height:40px;padding:6px 14px;font-size:14px}.ok3{color:var(--act)}
 #dock{position:fixed;right:16px;bottom:16px;z-index:30;width:min(372px,calc(100vw - 24px));background:#1a1a1d;color:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:10px;overflow:hidden}#dock[hidden]{display:none}#dock iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;background:#000;border-radius:8px;margin-top:8px}#dock .row{gap:2px;margin-top:4px}#dock .b.t{font-size:14px;color:#fff;min-height:40px}#dock .b.t[aria-pressed=true]{color:#5fd0a2}
@@ -265,6 +272,7 @@ poll(){const p=S.polls[U.poll];if(!p){U.tab='home';return V.home()}const R=pRows
  const wk=m&&p.mode!=='week'&&arr('polls').find(q=>q.id!==p.id&&q.mode==='week'&&(q.votes?.[me]?.cells||'').includes('1'));
  return`<section class="band"><div class="in"><button class="b t more" style="margin:-10px 0 4px" data-do="tab" data-a="home">‹ 뒤로</button><div class="row" style="margin:8px 0 10px">${pBands(p).map(b=>tape(b)).join('')}</div><h1>${m?'되는 시간을 다 칠해요':'언제 모일까요'}</h1><p style="margin:10px 0 20px">${pTitle(p)}. ${m?'끌어서 칠하고, 다시 끌면 지워져요. 화면을 내릴 땐 왼쪽 시간 쪽을 밀어요.':acct?'내가 없는 팀이라 보기만 할 수 있어요.':'밴드 탭에서 내 이름을 고르면 칠할 수 있어요.'}</p><div class="duo"><div>
  ${pages>1?`<div class="row sp" style="margin-bottom:8px;flex-wrap:nowrap"><button class="b w" data-do="pg" data-a="-1" ${pgN?'':'disabled style="opacity:.35"'} aria-label="이전 주">‹</button><label class="f" style="flex:1"><select aria-label="시간표 주차" id="pollWeek">${Array.from({length:pages},(_,i)=>`<option value="${i}" ${pgN===i?'selected':''}>${md(add(p.from,i*7))} ~ ${md(add(p.from,Math.min(C-1,i*7+6)))}</option>`).join('')}</select></label><button class="b w" data-do="pg" data-a="1" ${pgN<pages-1?'':'disabled style="opacity:.35"'} aria-label="다음 주">›</button></div>`:''}
+ ${m&&pgN+1<pages?`<button class="b repeat" data-do="repeatWeek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 4 4-4 4M4 11V9a3 3 0 0 1 3-3h13M8 22l-4-4 4-4m12-1v2a3 3 0 0 1-3 3H4"/></svg>이 주의 내 시간을 마지막 주까지 복사</button>`:''}
  <div class="pg" id="pg" style="--n:${cs.length}" ${m?`data-m="${esc(m.id)}"`:''}><span></span>${cs.map(c=>{const d=p.mode==='week'?'':add(p.from,c);return`<button class="hd" ${m?`data-do="col" data-a="${c}"`:'disabled'} aria-label="${colName(p,c)} 통째로 칠하기">${d?wd(d):W[(c+1)%7]}${d?`<small>${D(d).getMonth()+1}/${D(d).getDate()}</small>`:''}</button>`}).join('')}${Array.from({length:R},(_,r)=>{const h=(p.h0*60+r*st)%60===0;return`<span>${h?(p.h0*60+r*st)/60+'시':''}</span>`+cs.map(c=>{const n=on.filter(x=>ok(x.id,c,r)).length;return`<i data-c="${c*R+r}" class="${h?'hr ':''}${N>1&&n===N?'all ':''}${m&&ok(m.id,c,r)?'me':''}" style="--p:${N?n/N*85:0};">${n||''}</i>`}).join('')}).join('')}</div>
  <p class="s leg"><i style="background:color-mix(in srgb,var(--me) 26%,var(--soft));box-shadow:inset 5px 0 var(--me)"></i>나 <i style="background:var(--acc)"></i>전원</p>${wk?`<button class="b w" style="margin-top:12px" data-do="copywk" data-a="${esc(wk.id)}">내 요일 시간표에서 가져오기</button>`:''}</div>
  <div style="margin-top:30px"><h2>누구끼리 맞출까요</h2><div class="nm2">${fl.map(x=>`<button aria-pressed="${on.includes(x)}" data-do="pf" data-a="${esc(x.name)}">${esc(x.name)}</button>`).join('')}</div>${(a=>a.length?`<p class="s dim">아직 안 칠한 사람: ${esc(a.join(', '))}</p>`:'')(all.filter(x=>!fl.includes(x)).map(x=>x.name))}
@@ -324,6 +332,12 @@ const ek=e=>e.title||'합주',KINDS=()=>['합주','회의',...new Set(evs().map(
 const mrows=()=>$$('.mrow').map(r=>({id:r.dataset.m,name:r.querySelector('input').value.trim(),part:r.querySelector('select').value})).filter((m,i,l)=>m.name&&l.findIndex(x=>x.name===m.name)===i),setPart=(t,i,v)=>rpc('hj_part',{p_token:t,p_person:i,p_val:v});
 let cur=null,pre=null;
 const X={
+repeatWeek:{
+ html(plan){return `<h2>이후 시간표를 덮어쓸까요?</h2>
+  <p>${md(plan.from)}부터 ${md(plan.to)}까지 내가 칠한 시간을 지금 보는 주와 똑같이 바꿔요. 이번 주에 비워 둔 시간은 이후에도 비워져요.</p>
+  ${foot('덮어쓰기')}`},
+ save(plan){applyWeek(plan)}
+},
 newteam:{html:()=>`<h2>밴드 만들기</h2>${F('xt','밴드 이름','','text','required maxlength="24"')}<label class="f"><span>내 파트</span>${partSel('xp',my.profile.part,'나중에 고를래요')}</label><p class="s dim" style="margin-top:-6px">멤버는 만들고 나서 초대 링크로 불러요.</p><p class="warn" id="cl" role="status"></p>${foot('만들기')}`,
  save(){const pt=val('xp');const b=$('#sheet [value=ok]');if(my.teams.some(t=>t.name===val('xt'))){$('#cl').textContent='같은 이름 밴드에 이미 들어가 있어요.';return false}b.disabled=true;rpc('hj_create',{p_team:val('xt')}).then(async r=>{if(r.err){b.disabled=false;return $('#cl').textContent=JE[r.err]||JE.x}if(pt)await setPart(r.id,null,pt);my=await rpc('hj_me');close();start(r.id);U.tab='band'}).catch(()=>{b.disabled=false;$('#cl').textContent=JE.x});return false}},
 part:{html(id){const m=mem(ALL).find(x=>x.name===acct?.people.find(p=>p.id===id)?.name);return`<h2>${m?.name===me?'내 이름, 파트':esc(m?.name)+' 파트'}</h2>${m?.name===me?F('rn','이 밴드에서 쓰는 이름',me,'text','required maxlength="12" autocomplete="off"'):''}<fieldset><legend>파트</legend><div class="row">${PARTS.map((p,i)=>`<label class="pick"><input type="radio" name="part" id="pt${i}" value="${p}" ${p===m?.part?'checked':''}><span>${p}</span></label>`).join('')}</div></fieldset><p class="warn" id="cl" role="status"></p>${foot('저장')}`},save(id){const v=pickd('part')[0],n=val('rn'),b=$('#sheet [value=ok]');b.disabled=true;(async()=>{try{if(n&&n!==me){const r=await rpc('hj_rename',{p_token:tok,p_val:n});if(r.err){b.disabled=false;return $('#cl').textContent=JE[r.err]||JE.x}}if(v)await setPart(tok,id,v);close();toast('저장했어요');db.ping();db.load()}catch(e){b.disabled=false;$('#cl').textContent=ERR[e.code]||JE.x}})();return false}},
@@ -352,17 +366,24 @@ event:{html(id,day){if(!day||day!=='pre')pre=null;const e=S.events[id]||(pre?{..
  live(id,ev){const e=this.read(),x=!pickd('kind')[0];$('#ktw').hidden=!x;$('#kt').required=x;$('#sf').hidden=e.title==='회의';if(ev?.target.id==='kdx')$('#kt').focus();if(id&&S.events[id]?.rep)e.rep=S.events[id].rep;if(ev?.target.name==='band')$('#so').innerHTML=songsFor(e.band,pickd('songs'));const n=id?1:Math.min(20,Math.max(1,+val('er')||1)),w=[];if(e.date&&e.date<today())w.push('지난 날짜예요.');for(let i=0;i<n&&e.date;i++){const d=add(e.date,7*i);w.push(...clash({...e,date:d},id).map(x=>i?`${md(d)}: ${x}`:x))}$('#cl').textContent=mins(e.end)<=mins(e.start)?'끝나는 시간이 시작보다 빨라요. 자정까지면 밤 12시로 넣어요.':w.slice(0,3).join(' ')+(w.length>3?` 그 밖에 ${w.length-3}개 더 겹쳐요.`:'')},
  save(id){const e=this.read();if(!e.band||mins(e.end)<=mins(e.start)){$('#cl').textContent=e.band?'끝나는 시간을 시작보다 뒤로 바꿔요.':'누가 하는지 골라요.';return false}if(!alive(e.band)){$('#cl').textContent='그사이 지워진 팀이에요. 다시 골라요.';return false}const o={...e,title:e.title==='합주'?'':e.title,songs:e.title==='회의'?[]:pickd('songs'),fee:+val('ef')||0,memo:val('em')},go=()=>{U.day=e.date;U.mon=e.date.slice(0,7)};if(id){go();const sc=pickd('scope')[0]||'one',l=reps(id,sc).filter(x=>x.id!==id&&canEdit('events',x.id)),b=cur.base||{},d={};for(const k in o)if(k!=='date'&&JSON.stringify(o[k])!==JSON.stringify(b[k]??(k==='title'?'':k==='fee'?0:k==='memo'?'':k==='songs'?[]:undefined)))d[k]=o[k];const n=Math.round((D(o.date)-D(b.date))/864e5);if(S.events[id])for(const x of l)if(n||Object.keys(d).length)patch('events',x.id,{...d,...(n?{date:add(x.date,n)}:{})});edit('events',id,o,l.length?`${l.length+1}개 고쳤어요`:undefined);draw();return}const n=Math.min(20,Math.max(1,+val('er')||1)),yes=pre?.who||[],rep=n>1?{rep:uid()}:{};for(let i=0;i<n;i++){const k=uid(),at={};if(!i)for(const m of mem(e.band))if(yes.includes(m.name))at[m.id]='yes';if(!i)U.fresh=k;put('events',k,{...o,...rep,att:at,date:add(e.date,7*i)})}pre=null;go();U.tab='cal';draw();toast(n>1?`${n}번 잡았어요`:'잡았어요')},kill(id){const l=reps(id,pickd('scope')[0]||'one').filter(x=>canDel('events',x.id));if(l.length<2)return del('events',id,ek(S.events[id]));const o=l.map(x=>[x.id,S.events[x.id]]);for(const x of l)del('events',x.id,'');toast(`${l.length}개 지웠어요`,()=>o.forEach(([i,v])=>put('events',i,v)))}},
 poll:{html(){const H=(i,l,v,a,b)=>`<label class="f"><span>${l}</span><select id="${i}">${Array.from({length:b-a+1},(_,k)=>`<option value="${a+k}" ${a+k===v?'selected':''}>${a+k===24?'밤 12시':tm(hm((a+k)*60))}</option>`).join('')}</select></label>`;return`<h2>되는 시간 모으기</h2><fieldset><legend>어떤 시간표로 할까요?</legend><div class="row"><label class="pick"><input type="radio" name="mode" id="md-r" value="range" checked><span>날짜 기간</span></label><label class="pick"><input type="radio" name="mode" id="md-w" value="week"><span>요일 시간표</span></label></div><p class="s dim" id="mdh" style="margin-top:8px"></p></fieldset>${bandPick([b1()],1)}<div id="rg"><div class="g2">${F('pf','언제부터',add(today(),1),'date','required')}${F('pt','언제까지',add(today(),7),'date','required')}</div>
- <div class="row" style="margin-top:8px"><button type="button" class="b w s" data-do="maxPeriod">3개월 선택</button><span class="s dim" id="rangeCount" role="status"></span></div></div><div class="g2">${H('p0','하루 시작',10,0,23)}${H('p1','하루 끝',22,1,24)}</div><label class="f"><span>장소 후보 (한 줄에 하나, 없으면 비워요)</span><textarea id="pp"></textarea></label><p class="warn" id="cl" role="status"></p>${foot('만들기')}`},
- live(){
-  const week=pickd('mode')[0]==='week',from=val('pf'),to=val('pt'),end=$('#pt')
+ <div class="row sp" style="margin-top:12px"><span class="s dim">기간 빠른 선택</span><span class="s dim" id="rangeCount" role="status"></span></div>
+ <div class="periods" role="group" aria-label="기간 빠른 선택">${[30,40,50,60,70,80].map(n=>`<button type="button" class="b w" data-do="period" data-a="${n}">${n}일</button>`).join('')}</div></div><div class="g2">${H('p0','하루 시작',10,0,23)}${H('p1','하루 끝',22,1,24)}</div><label class="f"><span>장소 후보 (한 줄에 하나, 없으면 비워요)</span><textarea id="pp"></textarea></label><p class="warn" id="cl" role="status"></p>${foot('만들기')}`},
+ live(_,event){
+  const week=pickd('mode')[0]==='week',from=val('pf'),end=$('#pt')
+  if(event?.target===end)delete end.dataset.days
+  if(from&&end.dataset.days)end.value=add(from,Number(end.dataset.days)-1)
+  const to=end.value
   $('#rg').hidden=week
   for(const field of $$('#rg input')){field.disabled=week;field.required=!week}
   $('#mdh').textContent=week?'매주 비는 시간을 모아요. 정기 합주나 회의 정할 때 좋아요.':'시작일을 포함해 최대 3개월까지 모을 수 있어요.'
-  if(week)return
+  if(week){$('#cl').textContent='';return}
   end.min=from
   end.max=from?pollEnd(from):''
-  $('[data-do=maxPeriod]').disabled=!from
   const count=from&&to?Math.round((D(to)-D(from))/864e5)+1:0
+  for(const b of $$('.periods button')){
+   b.disabled=!from
+   b.setAttribute('aria-pressed',count===Number(b.dataset.a))
+  }
   $('#rangeCount').textContent=count>0&&end.validity.valid?`총 ${count}일`:''
   $('#cl').textContent=end.validity.rangeUnderflow?'끝나는 날이 시작일보다 빨라요.':end.validity.rangeOverflow?`최대 3개월, ${md(end.max)}까지 선택할 수 있어요.`:''
  },
@@ -395,7 +416,22 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('복사했
 let stI=0;
 function stage(){const g=S.gigs[U.gig],l=g?its(g):[];if(!l.length)return toast('셋리스트에 곡을 먼저 넣어요.');stI=Math.max(0,Math.min(stI,l.length-1));const i=l[stI],s=songOf(i),n=l[stI+1];$('#stage>div').innerHTML=`<div class="row sp"><p>${stI+1} / ${l.length}</p><button class="b w" style="flex:none;min-height:44px" data-do="offstage">나가기</button></div><div style="align-self:center"><h2>${esc(s?.title||i.title)}</h2><p style="margin-top:18px">${s?[B(s.band).name,s.key,s.bpm&&s.bpm+' BPM'].filter(Boolean).map(esc).join(', '):''}</p>${s?.memo?`<p style="margin-top:8px;color:#f4bd2b">${esc(s.memo)}</p>`:''}</div><div><p style="margin-bottom:14px;color:#bbb">${n?'다음: '+esc(songOf(n)?.title||n.title):'마지막이에요'}</p><div class="row"><button class="b w" data-do="st" data-a="-1">이전</button><button class="b" data-do="st" data-a="1">다음</button></div></div>`;if(!$('#stage').open)$('#stage').showModal()}
 const A={
-maxPeriod(){if(val('pf')){$('#pt').value=pollEnd(val('pf'));X.poll.live()}},
+period(days){$('#pt').dataset.days=days;X.poll.live()},
+repeatWeek(){
+ const id=U.poll,p=S.polls[id],member=$('#pg')?.dataset.m
+ if(!p||!member||p.mode==='week'||(U.pg+1)*7>=p.days)return
+ const rows=pRows(p),width=7*rows,offset=(U.pg+1)*width,total=p.days*rows
+ const old=p.votes?.[member]?.cells||'',cells=old.padEnd(total,'0')
+ const week=cells.slice(offset-width,offset)
+ if(!week.includes('1'))return toast('먼저 이 주에 가능한 시간을 칠해 주세요.')
+ // 한 날짜의 모든 칸이 붙어 있다. 마지막 주는 남은 날짜까지만 복사한다.
+ const tail=week.repeat(Math.ceil((total-offset)/width)).slice(0,total-offset)
+ const next=cells.slice(0,offset)+tail
+ if(next===cells)return toast('이후 시간표가 이미 이 주와 같아요.')
+ const plan={id,member,team:tok,old,next,from:add(p.from,(U.pg+1)*7),to:add(p.from,p.days-1)}
+ if(cells.slice(offset).includes('1'))open('repeatWeek',plan)
+ else applyWeek(plan)
+},
 tab(a){U.tab=a;draw()},sheet(a){const[n,...x]=a.split('|');if(['event','poll','song','gig'].includes(n)&&!hasBand())return open('team');open(n,...x)},close,
 kill(){const c=cur;close();X[c.name].kill(...c.a)},ev(a){U.ev=a;U.tab='home';draw();scrollTo({top:0,behavior:'smooth'})},poll(a){U.poll=a;U.tab='poll';U.pf=[];U.pg=0;U.more=false;draw()},gig(a){U.gig=a;U.tab='gig';draw()},
 me(a){if(acct)return a===me||toast('이름은 들어올 때 정해져요.');me=a;ls.set('hj-me',a);draw();toast(`이제 ${a}(으)로 표시돼요`)},
@@ -426,6 +462,20 @@ tap(){const n=performance.now();if(n-taps.at(-1)>2000)taps=[];taps.push(n);taps=
 begin(){if(WEB){demo.on=0;S=blank();me='';return gate()}if(!db)return toast('저장하려면 claude.ai에 로그인해서 열어야 해요.');S=blank();mode='live';me='';U.tab='home';draw();open('team')}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;if(keyOf(b))back=keyOf(b);if(b.closest('label')&&b.tagName==='BUTTON')e.preventDefault();A[b.dataset.do]?.(b.dataset.a??'',b)});
 /* ---------- 시간 칠하기 ---------- */
+function applyWeek({id,member,team,old,next}){
+ // 확인 창이나 되돌리기 버튼이 떠 있는 동안 계정의 시간표가 바뀌었으면 보존한다.
+ const replace=(expected,cells)=>{
+  const p=S.polls[id]
+  if(team!==tok||!p||!pWho(p).some(x=>x.id===member&&x.name===me)||
+     (p.votes?.[member]?.cells||'')!==expected)return false
+  patch('polls',id,{votes:{[member]:{cells}}})
+  return true
+ }
+ if(!replace(old,next))return toast('시간표가 바뀌었어요. 다시 확인해 주세요.')
+ toast('마지막 주까지 복사했어요.',()=>{
+  if(!replace(next,old))setTimeout(()=>toast('그사이 바뀐 시간은 그대로 뒀어요.'),0)
+ })
+}
 document.addEventListener('change',e=>{if(e.target.id==='pollWeek'){U.pg=+e.target.value;draw();$('#pollWeek')?.focus({preventScroll:true})}})
 /* 누른 칸부터 손가락이 있는 칸까지 네모로 채운다. 되돌아가면 원래대로 돌아온다. */
 let pt=null;const near=(v,rs,a,b)=>{let k=0;rs.forEach((r,i)=>{if(v>=r[a])k=i});return k};
