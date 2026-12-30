@@ -35,9 +35,9 @@ async def main():
     assert (await r(b,'hj_admin',p_act='role',p_person=ids['도윤']['id'],p_val='member'))[0]=='ok'
     assert (await r(b,'hj_rename_member',p_person=ids['도윤']['id'],p_val='도윤2'))[0]=='ok'
     assert (await r(c,'hj_admin',p_act='role',p_person=ids['주아']['id'],p_val='admin'))[0]=='err'
-    # 화면: 목록에는 역할이 안 붙고, 이름을 누르면 한 줄 나온다. 양도 버튼은 없다
-    await c.reload();await W(c,1200);await c.click('nav [data-a=band]');await W(c,400);x=await c.locator('li:has(button.who:has-text("주아"))').first.inner_text();assert '리더' not in x and '관리자' not in x,x
-    await c.click('button.who:has-text("주아")');await W(c,400);assert '앱 만든 사람' in await c.inner_text('#sheet');await k.shot(c,'shots/mk1.png')
+    # 화면: 목록에는 아무 표시가 없고, 프로필에 들어가면 개발자 배지가 보인다. 양도 버튼은 없다
+    await c.reload();await W(c,1200);await c.click('nav [data-a=band]');await W(c,400);x=await c.locator('li:has(button.who:has-text("주아"))').first.inner_text();assert '리더' not in x and '관리자' not in x and '개발자' not in x,x
+    await c.click('button.who:has-text("주아")');await W(c,400);assert '개발자' in await c.inner_text('#sheet');await k.shot(c,'shots/mk1.png')
     await b.click('nav [data-a=band]');await W(b,400);await k.shot(b,'shots/mk2.png');await b.click('[data-a=team]');await W(b,400);assert not await b.locator('#sheet [data-a=handover]').count();await b.click('#sheet [data-do=close]');await W(b,400)
     await b.click('[data-a=leave]');await W(b,400);assert '양도' not in await b.inner_text('#sheet');await b.click('#sheet [data-do=close]')
     assert (await r(b,'hj_admin',p_act='leave',p_person=None,p_val=None))[0]=='ok'
