@@ -6,6 +6,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="합주언제"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:theme="@style/App">
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
         <activity
@@ -39,6 +40,10 @@
             android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"
             android:configChanges="orientation|screenSize" />
         <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity" />
+        <!-- 없으면 앱이 켜지자마자 꺼진다: 라이브러리가 켤 때마다 이 화면을 켜거나 끈다 (사이트 설정 바로가기, 저장공간 관리) -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://hapjuwhen.web.app/" />
+        </activity>
         <!-- 웹에서 보낸 알림을 크롬이 아니라 합주언제 이름으로 띄운다 -->
         <service
             android:name=".PushService"
