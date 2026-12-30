@@ -18,7 +18,12 @@ async def main():
     await a.click('.seg button:has-text("늦어요")');await W(a,300);await a.click('.latr button:has-text("30분")');await W(a);assert '30분 늦어요' in await a.inner_text('.seat.late') and '늦어요 1' in await a.inner_text('.sum');await k.shot(a,'shots/r1.png',True)
     # 톡 링크로 답하기
     await a.click('[data-do=kakao]');await W(a,300);x=(await k.clip(a)).split('\n')[-1];assert x.endswith(f'?t={T}&e=e1'),x
-    await b.goto(x);await b.wait_for_selector('.ans');await k.shot(b,'shots/r2.png');await b.click('.ans button:has-text("갈게요")');await W(b);assert '가요 1' in await b.inner_text('#sheet .sum');await b.click('#sheet [data-do=close]');await b.reload();await W(b,1300);assert not await b.locator('.ans').count()
+    await b.goto(x);await b.wait_for_selector('.ans');await k.shot(b,'shots/r2.png')
+    # 늦어요를 눌러도 버튼이 안 움직이고, 몇 분인지도 여기서 저장
+    await W(b,700);q=b.locator('.ans button:has-text("늦어요")');y=(await q.bounding_box())['y'];await q.click();await W(b,700);z2=(await q.bounding_box())['y'];assert abs(z2-y)<1.5,(y,z2);await b.click('#sheet .latr button:has-text("30분")');await W(b);assert '30분 늦어요' in await a.inner_text('#v') and '지워진' not in await b.inner_text('#sheet')
+    async with a.context.expect_page() as pg: await a.click('[data-do=ical]')
+    cal=await pg.value;assert 'calendar.google.com' in cal.url or 'google' in cal.url,cal.url;await cal.close()
+    await b.click('.ans button:has-text("갈게요")');await W(b);assert '가요 1' in await b.inner_text('#sheet .sum');await b.click('#sheet [data-do=close]');await b.reload();await W(b,1300);assert not await b.locator('.ans').count()
     # 가입 안 한 사람은 가입하고 나서, 남의 밴드면 안내만
     z=await k.join(714,'남남',x);await W(z);assert '들어갈 차례' in await z.inner_text('#v') and not await z.locator('.ans').count()
     # 답 없는 사람만 부르기, 하루 한 번, 관리자만
