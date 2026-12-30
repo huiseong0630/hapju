@@ -22,7 +22,7 @@ async def main():
     await c.click('.post .go');await W(c);assert await c.locator('#rb a[href="https://example.com/a?b=1&c=2"]').count()==1;assert await c.locator('#rb [data-a^="delpost"]').count()==0
     await page(a,'사담');await a.click('.post .go');await W(a);await c.fill('#cb','나');await ok(c);await W(c,900);assert '나' in await a.inner_text('.cm p'),'실시간 댓글';await a.fill('#cb','나도');await ok(a);await W(a,900)
     assert await c.locator('.cm').count()==2;assert await c.locator('.cm [data-do=uncm]').count()==1;await k.shot(c,'shots/b2.png')
-    await c.click('.cm [data-do=uncm]');await W(c,900);assert await c.locator('.cm').count()==1;await c.click('#sheet [data-do=close]');await a.click('#sheet [data-do=close]')
+    await c.click('.cm [data-do=uncm]');await W(c,300);assert await c.locator('.cm').count()==2 and '지울까요' in await c.inner_text('#sheet');await c.click('.cm [data-do=uncm].tw');await W(c,900);assert await c.locator('.cm').count()==1;await c.click('#sheet [data-do=close]');await a.click('#sheet [data-do=close]')
     # 쓰던 글은 실시간 갱신에도 남는다, 연결이 끊겨도 남는다
     await c.click('.b:has-text("글쓰기")');await c.fill('#pb','쓰는 중');await b.click('.b:has-text("글쓰기")');await b.fill('#pb','두 번째');await ok(b);await W(c,900);assert await c.input_value('#pb')=='쓰는 중'
     await c.context.route('**/rest/v1/rpc/hj_write',lambda r:r.abort());await ok(c);await W(c);assert await c.input_value('#pb')=='쓰는 중' and '그대로' in await c.inner_text('#cl');await c.context.unroute('**/rest/v1/rpc/hj_write');await ok(c);await W(c,900);assert '쓰는 중' in await c.inner_text('.post >> nth=0')

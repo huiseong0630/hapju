@@ -50,13 +50,13 @@ async def main():
     await sql("delete from push_out");pt=lambda **x:rpc(a,'hj_patch',p_col='gigs',p_id='g1',p_data=x);await pt(date=D(10));o=await out();assert len(o)==2 and all('날짜가 바뀌었어요' in x['data']['title'] for x in o),o;await pt(date=D(9));assert await out()==[];await pt(limit=50);assert await out()==[]
     # 당일이 아니면 진행을 못 누른다. 당일
     assert (await rpc(a,'hj_gig_mark',p_id='g1',p_act='now',p_data={'i':0}))[0]==400;await pt(date=D(0),start='00:00');await sql("delete from push_out")
-    await re(a,'home');assert '오늘이에요' in await a.inner_text('.livebox');await re(m,'home');assert not await m.locator('.livebox').count()
-    await a.click('[data-do=gnow]');await W(a);assert '새벽팀' in await a.inner_text('.livebox h2');o=await out();assert len(o)==1 and '곧 우리 차례' in o[0]['data']['title'] and '지금 새벽팀' in o[0]['data']['text'],o
+    await re(a,'home');assert '오늘 연합공연' in await a.inner_text('.livebox') and '공연 시작' in await a.inner_text('.livebox');await re(m,'home');t=await m.inner_text('.livebox');assert '오늘 연합공연' in t and '번째' in t and '노을팀' in t and '공연 시작' not in t,t
+    await a.click('[data-do=gnow]');await W(a);assert '새벽팀' in await a.inner_text('.livebox h1');o=await out();assert len(o)==1 and '곧 우리 차례' in o[0]['data']['title'] and '지금 새벽팀' in o[0]['data']['text'],o
     await re(m,'home');t=await m.inner_text('.livebox');assert '우리 앞에 1팀' in t and '쯤' in t,t;await k.shot(m,'shots/d4.png');await re(n,'home');t=await n.inner_text('.livebox');assert '바로 다음' in t,t
-    await a.click('[data-do=gnow] >> nth=0');await W(a);await re(n,'home');assert '우리 차례예요' in await n.inner_text('.livebox')
+    await W(a,1600);await a.click('[data-do=gnow] >> nth=0');await W(a);await re(n,'home');assert '우리 차례예요' in await n.inner_text('.livebox')
     # 오래 안 누르면 확인 중
     await sql("update docs set data=jsonb_set(data,'{now,at}',to_jsonb((extract(epoch from now())*1000)::bigint-3600000)) where id='g1'");await re(m,'home');t=await m.inner_text('.livebox');assert '확인 중' in t and '쯤' not in t,t;await re(a,'home');assert '차례예요?' in await a.inner_text('.livebox');await k.shot(a,'shots/d5.png')
-    for _ in range(2): await a.click('[data-do=gnow] >> nth=0');await W(a)
+    for _ in range(2): await a.click('[data-do=gnow] >> nth=0');await W(a,2600)
     assert '끝났어요' in await a.inner_text('.livebox')
     await a.click('nav [data-a=gig]');await W(a,400);await a.click('[data-do=stage]');await W(a,400);assert '우리 차례' in await a.inner_text('#stage');await a.click('[data-do=offstage]');await a.click('[data-do=gcopy]');await W(a,300);t=await k.clip(a);assert '밤 12시' in t and '교체 2:00' in t,t
     assert await m.evaluate("document.documentElement.scrollWidth<=innerWidth")

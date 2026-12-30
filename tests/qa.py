@@ -38,7 +38,7 @@ async def main():
     async def s5():
       await tab(a,'gig');await a.click('[data-a=gig].b');await a.fill('#gt','공연');await ok(a);await W(a);await a.click('[data-a=additem]')
       for x in await a.locator('#sheet .pick').all(): await x.click()
-      await ok(a);await W(a,800);await tab(b,'gig');await tab(c,'gig');n=await b.locator('#set li').count()
+      await ok(a);await W(a,800);await tab(b,'gig');await tab(c,'gig');n=await b.locator('#set li').count();await a.click('[data-do=oe]');await b.click('[data-do=oe]');await W(a,300)
       h=await a.locator('#set .h').first.bounding_box();await a.locator('#set .h').first.scroll_into_view_if_needed();h=await a.locator('#set .h').first.bounding_box();first=await a.locator('#set .ti').first.inner_text()
       await a.mouse.move(h['x']+8,h['y']+20);await a.mouse.down();await a.mouse.move(h['x']+8,h['y']+140,steps=6);await b.click('#set li:nth-child(2) .x');await W(b,600);await a.mouse.up();await W(a,900)
       return n,first,await a.locator('#set .ti').all_inner_texts(),await b.locator('#set .ti').all_inner_texts()
@@ -69,6 +69,6 @@ async def main():
       await tab(a,'band');await a.click('[data-a=leave]');await a.click('#sheet [data-do=sure]');await a.click('#sheet [data-do=act]');await W(a,1200);return (await a.inner_text('#sheet')).replace('\n',' ')[:60]
     await step('양도하고 이어서 나가기',s13())
     async def s14():
-      d=await k.page(90,'구경',w=320,h=568,dark=True);await d.click('[data-do=look]');await W(d);await k.shot(d,'shots/q4.png');await tab(d,'gig');await d.click('[data-do=stage]');await W(d);await k.shot(d,'shots/q5.png');bb=await d.locator('#stage [data-do=st]').last.bounding_box();await d.click('[data-do=offstage]');await tab(d,'home');await d.click('.list [data-do=poll]');await W(d);await k.shot(d,'shots/q6.png');await tab(d,'song');await d.click('.b[data-a=song]');await W(d);await k.shot(d,'shots/q7.png');return bb
+      d=await k.page(90,'구경',w=320,h=568,dark=True);await d.click('[data-do=look]');await W(d);await k.shot(d,'shots/q4.png');await tab(d,'gig');await d.click('[data-do=stage]');await W(d);await k.shot(d,'shots/q5.png');bb=await d.locator('#stage [data-do=st]').last.bounding_box();await d.click('[data-do=offstage]');await tab(d,'home');await d.click('main [data-do=poll]');await W(d);await k.shot(d,'shots/q6.png');await tab(d,'song');await d.click('.b[data-a=song]');await W(d);await k.shot(d,'shots/q7.png');return bb
     await step('320px 무대 버튼',s14())
 asyncio.run(main())

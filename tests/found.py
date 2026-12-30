@@ -31,7 +31,7 @@ async def main():
     await a.click('.seg button:has-text("늦어요")');await W(a,400);await a.click('.latr button:has-text("30분")');await W(a,600);await a.click('.seg button:has-text("늦어요")');await W(a,600);assert '30분 늦어요' in await a.inner_text('.seat.late')
     # 끊긴 채 답하고 앱을 닫아도 다시 열면 저장
     await m.context.route('**/rest/v1/rpc/hj_p*',lambda r:r.abort());await m.click('.seg button:has-text("못 가요")');await W(m,700);assert '연결이 끊겨서' in await m.inner_text('#note');c=m.context;m2=await c.new_page();await m.close(run_before_unload=False);await c.unroute('**/rest/v1/rpc/hj_p*');await m2.goto(k.U);await W(m2,2500)
-    me=(await docs(m2))[1]['me']['id'];assert (await docs(a))[1]['docs']['events']['n1']['att'].get(me)=='no',(await docs(a))[1]['docs']['events']['n1'];assert await m2.evaluate("localStorage.getItem('hj-out')") in('[]',None);m=m2;m.set_default_timeout(5000)
+    me=(await docs(m2))[1]['me']['id'];assert (await docs(a))[1]['docs']['events']['n1']['att'].get(me).startswith('no'),(await docs(a))[1]['docs']['events']['n1'];assert await m2.evaluate("localStorage.getItem('hj-out')") in('[]',None);m=m2;m.set_default_timeout(5000)
     # 연습 상태: 안 적은 사람은 안 적었다고
     pid=await a.evaluate("x=>hjT(x)","mem('all').find(m=>m.name==='희성').id");await put(a,'songs','s0',{'title':'첫곡','artist':'가','band':'all','sec':240,'ready':{pid:1}});await put(a,'songs','s1',{'title':'둘곡','band':'t1','sec':240});await put(a,'songs','s2',{'title':'셋곡','band':'t2','sec':0});await put(a,'songs','s3',{'title':'넷곡','band':'t2','sec':200})
     await re(a,'song');t=await a.inner_text('.sg li:has-text("첫곡")');assert '희성 연습 중, 1명은 아직 안 적었어요' in t,t

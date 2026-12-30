@@ -68,7 +68,7 @@ async def main():
             await p.locator('#pg i').last.click()
         assert (await saved.value).ok
         await p.reload()
-        await p.click('.list [data-do=poll]')
+        await p.click('main [data-do=poll]')
         assert await p.locator('#pg i').first.evaluate('el=>el.classList.contains("me")')
         await p.select_option('#pollWeek', '13')
         assert await p.locator('#pg i').last.evaluate('el=>el.classList.contains("me")')
@@ -85,7 +85,7 @@ async def main():
             await p.click('#sheet [value=ok]')
         assert (await saved.value).ok
         await p.reload()
-        await p.click('.list [data-do=poll]')
+        await p.click('main [data-do=poll]')
         assert await p.locator('#pg i.me').count() == 2
         await p.select_option('#pollWeek', '13')
         assert await p.locator('#pg i.me').count() == 1

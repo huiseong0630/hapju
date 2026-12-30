@@ -41,5 +41,9 @@ async def main():
         if await g.locator(f'nav [data-a={t}]').count(): await g.click(f'nav [data-a={t}]');await W(g,700);await k.shot(g,f'{O}/{name}-{t}.png');await k.shot(g,f'{O}/{name}-{t}-full.png',True);open(f'{O}/{name}-{t}.html','w').write(await g.evaluate("()=>{const d=document.documentElement.cloneNode(true);d.querySelectorAll('script').forEach(x=>x.remove());return '<!doctype html>'+d.outerHTML}"));print(name,t,'높이',await g.evaluate('document.documentElement.scrollHeight'))
     await go(a,'leader');await go(ms[1],'member',['home','gig']);await go(b,'guest',['home','gig'])
     await rpc(a,'hj_patch',p_col='gigs',p_id='g1',p_data={'date':D(0),'start':'00:00'});await go(a,'dday-leader',['home','gig']);await go(ms[1],'dday-member',['home','gig'])
-    if os.environ.get('MORE'): exec(open(os.environ['MORE']).read(),globals()) or await more(k,a,b,ms,O,W,shut)
+    # 작은 폰, 어두운 화면, 막 시작한 밴드
+    for g in(a,ms[1]): await g.emulate_media(color_scheme='dark');await g.set_viewport_size({'width':320,'height':568})
+    await rpc(a,'hj_patch',p_col='gigs',p_id='g1',p_data={'date':D(16),'start':'18:00'});await go(a,'small',['home','gig','cal','song']);await go(ms[1],'small-member',['home'])
+    c,lc,_=await mk(20,'새리더','새밴드');await go(c,'empty-leader',['home','gig','song']);d=await k.join(21,'새멤버',lc);await d.click('#jf .b:not([type])');await W(d);await go(d,'empty-member',['home'])
+    await a.set_viewport_size({'width':1100,'height':800});await a.emulate_media(color_scheme='light');await go(a,'wide',['home','gig'])
 asyncio.run(main())

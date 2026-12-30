@@ -24,7 +24,7 @@ async def main():
     await b.goto(l);await W(b,2200);assert '중앙밴드' in await b.inner_text('#sheet');await k.shot(b,'shots/g2.png');await ok(b);await W(b,1800);t=await k.text(b);assert '연합공연' in t and '중앙밴드에서 초대한' in t and '중앙곡' in t and '중앙밴드 1학년팀' in t,t
     x=(await load(b))[1];s=json.dumps(x,ensure_ascii=False);assert '숨은곡' not in s and '우리끼리' not in s and x['visits'].keys()=={f'x:{ta}:g1'};vg=f'x:{ta}:g1';assert await b.locator('#set .x').count()==0 and await b.locator('[data-a=addgap],[data-a=ginv]').count()==0
     # 우리 곡 넣기
-    await b.click('[data-a=additem]');t=await b.inner_text('#sheet');assert '한빛곡' in t and '중앙곡' not in t;await b.click('#sheet .pick:has-text("한빛곡")');await b.click('#sheet .pick:has-text("한빛둘")');await ok(b);await W(b,1500);t=await b.inner_text('#set');assert '한빛밴드 2학년팀' in t and await b.locator('#set .x').count()==2,t;await k.shot(b,'shots/g3.png')
+    await b.click('[data-a=additem]');t=await b.inner_text('#sheet');assert '한빛곡' in t and '중앙곡' not in t;await b.click('#sheet .pick:has-text("한빛곡")');await b.click('#sheet .pick:has-text("한빛둘")');await ok(b);await W(b,1500);t=await b.inner_text('#set');assert '한빛밴드 2학년팀' in t and await b.locator('#set .x').count()==0,t;await b.click('[data-do=oe]');assert await b.locator('#set .x').count()==2;await k.shot(b,'shots/g3.png')
     await re(a);t=await a.inner_text('#v');assert '한빛곡' in t and '한빛밴드 2학년팀' in t and '같이 하는 밴드: 한빛밴드' in t and 'Am' in t,t;await k.shot(a,'shots/g4.png')
     # 초대받은 밴드가 곡을 고치면 바로, 주최가 순서를 바꾸면 그쪽도
     await put(b,'songs','w1',{'title':'한빛곡 새버전','band':'q1','sec':185});it=(await load(a))[1]['docs']['gigs']['g1']['items'];wid=[i['id'] for i in it if i.get('sid')=='w1'][0];await rpc(a,'hj_item',p_col='gigs',p_id='g1',p_val='items:move',p_data={'id':wid,'after':''});await re(a);t=await a.inner_text('#set li');assert '새버전' in t,t;await re(b);assert '새버전' in await b.inner_text('#set li')
@@ -39,7 +39,7 @@ async def main():
     assert (await v(b,'items:sort',['i1']))[1]['message']=='invalid_argument';assert (await rpc(b,'hj_gig_code',p_id=vg))[1]['message']=='gone';assert (await rpc(m,'hj_gig_join',p_code=l[-24:]))[1]['message']=='admin_only';assert (await rpc(a,'hj_gig_join',p_code=l[-24:]))[1]['message']=='same_band'
     c,_,tc=await mk(974,'남','딴밴드');assert (await v(c,'todo:add',[{'id':'a','t':'x'}]))[1]['message']=='gone' and (await load(c))[1]['visits']=={};assert (await rpc(c,'hj_gig_own',p_id='g1',p_val=ta))[0]>=400;assert (await rpc(c,'hj_gig_peek',p_code='0'*24,p_token=None))[1]['message']=='gone'
     # 곡 빼기
-    await re(b);await b.locator('#set .x').last.click();await W(b,1200);assert '한빛둘' not in await b.inner_text('#set') and '한빛둘' not in json.dumps((await load(a))[1]['docs']['gigs'],ensure_ascii=False)
+    await re(b);await b.click('[data-do=oe]');await b.locator('#set .x').last.click();await W(b,1200);assert '한빛둘' not in await b.inner_text('#set') and '한빛둘' not in json.dumps((await load(a))[1]['docs']['gigs'],ensure_ascii=False)
     # 내가 관리하는 밴드는 바로, 주최가 빼면 곡도 옛 링크도 사라진다
     await rpc(a,'hj_create',p_team='희성밴드둘',p_token=None);await re(a);await a.click('[data-a=ginv]');await a.click('[data-do=gown]');await W(a,1500);assert '희성밴드둘' in await a.inner_text('#v')
     await a.click('[data-a=ginv]');await a.click(f'[data-a="gout|{tb}"]');assert '한빛밴드 뺄까요' in await a.inner_text('#sheet');await ok(a);await W(a,1500);t=await a.inner_text('#v');assert '한빛' not in t and '희성밴드둘' in t,t;assert (await load(b))[1]['visits']=={};assert (await rpc(b,'hj_gig_join',p_code=l[-24:]))[1]['message']=='gone'
