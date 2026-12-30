@@ -18,7 +18,7 @@ async def main():
       g=await k.join(n,nm,l);await g.click('#jf .b');await W(g,900);gs.append(g)
     names={}
     for g,nm in zip(gs,['희성','주아','도윤']):
-      await g.context.add_init_script(FAKE);await g.reload();await W(g,1200);assert '알림으로 알려 줄까요' in await k.text(g),await k.text(g)
+      await g.context.add_init_script(FAKE);await g.reload();await W(g,1200);await g.wait_for_selector('#sheet h2:has-text("알려 줄까요")');await g.click('#sheet [data-do=close]');await W(g,400);assert '알림으로 알려 줄까요' in await k.text(g),await k.text(g)
       if nm=='주아': await k.shot(g,'shots/p1.png')
       await g.click('.memo [data-do=pushon]');await g.wait_for_selector('#toast:has-text("알림을 켰어요")');assert '알려 줄까요' not in await g.inner_text('#v');names[await g.evaluate('SB.endpoint')]=nm
     # 안드로이드: 켜자마자 팝업 안내가 뜨고, 연습 알림은 서버를 거치지 않는다. 다른 기기에는 안 뜬다
@@ -64,4 +64,4 @@ async def main():
     # 밴드를 통째로 지워도 문제없다
     await sql(f"delete from spaces where id='{tk}'")
     assert not k.errs,k.errs;print('push OK')
-asyncio.run(main())
+if __name__=="__main__": asyncio.run(main())
