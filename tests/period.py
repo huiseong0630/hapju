@@ -14,7 +14,7 @@ async def main():
         await p.wait_for_selector('nav [data-a=band]')
         await p.wait_for_timeout(400)  # 팝업을 닫은 직후 350ms 동안 하단 탭 연속 터치를 막는다.
         await p.click('nav [data-a=home]')
-        await p.click('.more[data-a=poll]')
+        await p.click('main .b[data-a=poll]')
         await p.fill('#pf', '2027-12-29')
         presets = [30, 40, 50, 60, 70, 80]
         assert await p.locator('.periods button').all_text_contents() == [f'{d}일' for d in presets]
@@ -91,7 +91,7 @@ async def main():
         assert await p.locator('#pg i.me').count() == 1
         assert await p.locator('#pg i').nth(1).evaluate('el=>el.classList.contains("me")')
         await p.click('#v [data-do=tab][data-a=home]')
-        await p.click('.more[data-a=poll]')
+        await p.click('main .b[data-a=poll]')
         await p.fill('#pf', '')
         await p.check('#md-w')
         await p.click('#sheet [value=ok]')

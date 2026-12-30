@@ -42,6 +42,6 @@ async def main():
     await tab(a,'home');await tab(a,'band');await a.click(f'[data-a="person|{me}"]');await a.click(f'[data-a="part|{me}"]');await a.fill('#rn','희성');await ok(a);await W(a);assert '이미 있는' in await a.inner_text('#cl');await a.fill('#rn','주아 건반');await ok(a);await W(a,900)
     assert '주아 건반' in await k.text(a);assert (await rpc(b,'hj_load',p_token=ob))[1]['me']['name']=='주아' and (await rpc(b,'hj_me'))[1]['profile']['name']=='주아'
     # 회식은 곡이 없고, 장소는 카카오맵으로
-    await tab(a,'home');await a.click('.more[data-a=event]');await a.check('[name=kind][value="회식"]',force=True);assert await a.is_hidden('#sf');await a.fill('#ed',str(date.today()+timedelta(days=1)));await a.fill('#ep','떡볶이집');await ok(a);await W(a,900);await tab(a,'home');assert '회식' in await a.inner_text('.next');h=await a.get_attribute('.maplink','href');assert h.startswith('https://map.kakao.com/link/search/%EB%96%A1'),h;await k.shot(a,'shots/s4.png')
+    await tab(a,'home');await a.click('main .b[data-a=event]');await a.check('[name=kind][value="회식"]',force=True);assert await a.is_hidden('#sf');await a.fill('#ed',str(date.today()+timedelta(days=1)));await a.fill('#ep','떡볶이집');await ok(a);await W(a,900);await tab(a,'home');assert '회식' in await a.inner_text('.next');h=await a.get_attribute('.maplink','href');assert h.startswith('https://map.kakao.com/link/search/%EB%96%A1'),h;await k.shot(a,'shots/s4.png')
     assert not k.errs,k.errs;print('scope OK')
 asyncio.run(main())

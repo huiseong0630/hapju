@@ -33,7 +33,7 @@ async def main():
       await W(b);await tab(b,'home');await a.click('.next [data-a^=event]');await b.click('.next [data-a^=event]');await b.evaluate("document.querySelector('.mo').open=true");await b.fill('#em','B메모');await ok(b);await W(b,700);await a.fill('#ep','C룸');await ok(a);await W(a,700);return (await a.inner_text('.next .say')).replace('\n',' '),(await a.inner_text('.next')).count('C룸')
     await step('동시 수정 둘 다 남음',s3())
     async def s4():
-      await tab(a,'home');await tab(c,'home');await c.click('.next [data-a^=event]');await a.click('.next [data-a^=event]');await a.click('#sheet [data-do=kill]');await W(c,900);await c.fill('#ep','유령');await ok(c);await W(c,500);r=await to(c);await tab(c,'home');return r,(await k.text(c))[:14]
+      await tab(a,'home');await tab(c,'home');await c.click('.next [data-a^=event]');await a.click('.next [data-a^=event]');await a.click('#sheet [data-do=kill]');await W(c,900);await c.fill('#ep','유령');await ok(c);await W(c,500);r=await to(c);assert await c.input_value('#ep')=='유령';await c.keyboard.press('Escape');await W(c,500);await tab(c,'home');return r,(await k.text(c))[:14]
     await step('지운 합주 안 살아남',s4())
     async def s5():
       await tab(a,'gig');await a.click('[data-a=gig].b');await a.fill('#gt','공연');await ok(a);await W(a);await a.click('[data-a=additem]')
