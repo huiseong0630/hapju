@@ -19,7 +19,9 @@ async def main():
     # 당겨서 새로고침: 12월 31일과 1월 1일에는 새해 인사
     await tap('home',1);await W(400)
     for d,w in(('2026-12-31','받으세요!'),('2027-01-01','받으세요!'),('2027-01-02','새로 불러왔어요')):
-      await a.clock.set_fixed_time(d+'T12:00:00+09:00');await a.evaluate('''async()=>{scrollTo(0,0);const v=document.querySelector('#v'),T=(n,y)=>{const t=new Touch({identifier:1,target:v,clientX:150,clientY:y});v.dispatchEvent(new TouchEvent(n,{bubbles:true,touches:n==='touchend'?[]:[t],changedTouches:[t]}))};T('touchstart',120);for(let y=140;y<440;y+=20)T('touchmove',y);T('touchend',440)}''')
-      await W(700);t=await a.inner_text('#toast');assert w in t and '제시간' not in t,(d,t);await k.shot(a,'shots/ny.png') if d[5:]=='12-31' else None
+      await a.evaluate('''d=>{const D=window.RD??=Date,o=new D(d+'T12:00:00+09:00')-D.now();window.Date=class extends D{constructor(...x){x.length?super(...x):super(D.now()+o)}static now(){return D.now()+o}}}''',d);await a.evaluate('''async()=>{scrollTo(0,0);const v=document.querySelector('#v'),T=(n,y)=>{const t=new Touch({identifier:1,target:v,clientX:150,clientY:y});v.dispatchEvent(new TouchEvent(n,{bubbles:true,touches:n==='touchend'?[]:[t],changedTouches:[t]}))};T('touchstart',120);for(let y=140;y<440;y+=20)T('touchmove',y);T('touchend',440)}''')
+      await W(700);t=await a.inner_text('#toast');assert w in t and '제시간' not in t,(d,t);n=await a.locator('#boom').count();assert n==(d!='2027-01-02'),(d,n)
+      if n:
+        await W(500);await k.shot(a,'shots/ny%s.png'%d[8:]);await a.click('nav [data-a=cal]');assert await a.evaluate("hjT('U.tab')")=='cal';await a.click('nav [data-a=home]');await W(4200);assert not await a.locator('#boom').count()
     assert not k.errs,k.errs;print('egg OK')
 asyncio.run(main())
