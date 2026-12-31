@@ -13,5 +13,5 @@ const cfg=JSON.stringify({label,hash,ver}).replace(/</g,'\\u003c');
 h=put(h,'<title>합주언제</title>',`<script>window.HJT=${cfg}</script><script src="fake.js"></script><title>[테스트] 합주언제</title>`);
 fs.writeFileSync(path.join(out,'index.html'),h);fs.writeFileSync(path.join(out,'sql.json'),JSON.stringify(sql));
 for(const f of['fake.js','login.html'])fs.copyFileSync(path.join(here,f),path.join(out,f));
-for(const f of fs.readdirSync(root))if(/\.(woff2|png)$|^manifest\.json$|^privacy\.html$/.test(f))fs.copyFileSync(path.join(root,f),path.join(out,f));
+for(const f of fs.readdirSync(root))if(/\.(woff2|png)$|^manifest\.json$|^(privacy|terms)\.html$/.test(f))fs.copyFileSync(path.join(root,f),path.join(out,f));
 console.log('만들었어요',out,label,hash);

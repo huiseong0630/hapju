@@ -15,6 +15,9 @@ await db.exec(fs.readFileSync('../db/016_gig_guests.sql','utf8'));
 await db.exec(fs.readFileSync('../db/017_makers.sql','utf8'));
 await db.exec(fs.readFileSync('../db/018_gig_day.sql','utf8'));
 await db.exec(fs.readFileSync('../db/019_activity.sql','utf8'));
+await db.exec(fs.readFileSync('../db/020_safety.sql','utf8'));
+// 다른 시험은 약관에 이미 동의한 사람으로 시작한다. 동의 자체는 safe.py에서 본다
+await db.exec("create function hj.t_agree() returns trigger language plpgsql security definer as $$begin insert into hj.agrees(user_id,ver) values(new.id,1) on conflict do nothing;return null;end$$;create trigger t_agree after insert on auth.users for each row execute function hj.t_agree();");
 await db.exec('grant usage on schema public to anon,authenticated');console.log('migrated');
 const T={'.js':'text/javascript','.html':'text/html;charset=utf-8','.woff2':'font/woff2'},S=new Map();
 const STUB=`window.supabase={createClient:()=>{const g=()=>JSON.parse(localStorage.getItem('stub')||'null'),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1]))));return{
