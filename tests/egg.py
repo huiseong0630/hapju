@@ -16,5 +16,10 @@ async def main():
       hit={i:await a.evaluate("([x,y])=>document.elementFromPoint(x,y)?.closest('[data-jam]')?.dataset.jam",[z['x']+z['width']*(.36 if i=='드럼' else .5),z['y']+z['height']*(.45 if i=='베이스' else .7)]) for i,z in b.items()};assert all(i==x for i,x in hit.items()),hit
       lv=await a.evaluate('''async()=>{const o={},old=hjT('ac');for(const k of['드럼','베이스','건반','일렉기타','보컬','기타 악기']){window.OC=new OfflineAudioContext(1,88200,44100);OC.resume=()=>{};hjT('ac=OC');hjT(`jamPlay('${k}')`);const d=(await OC.startRendering()).getChannelData(0);o[k]=[Math.max(...d.map(Math.abs)).toFixed(2),Math.sqrt(d.slice(0,13230).reduce((a,x)=>a+x*x,0)/13230).toFixed(3)]}window.OC=old;hjT('ac=OC');return o}''');print(lv);assert all(.03<float(x[0])<1 for x in lv.values()),lv
       assert await a.evaluate('document.documentElement.scrollWidth===innerWidth');await a.click('#sheet [data-do=close]');await W(400);assert not await op()
+    # 당겨서 새로고침: 12월 31일과 1월 1일에는 새해 인사
+    await tap('home',1);await W(400)
+    for d,w in(('2026-12-31','내년에도'),('2027-01-01','올해도'),('2027-01-02','새로 불러왔어요')):
+      await a.clock.set_fixed_time(d+'T12:00:00+09:00');await a.evaluate('''async()=>{scrollTo(0,0);const v=document.querySelector('#v'),T=(n,y)=>{const t=new Touch({identifier:1,target:v,clientX:150,clientY:y});v.dispatchEvent(new TouchEvent(n,{bubbles:true,touches:n==='touchend'?[]:[t],changedTouches:[t]}))};T('touchstart',120);for(let y=140;y<440;y+=20)T('touchmove',y);T('touchend',440)}''')
+      await W(700);t=await a.inner_text('#toast');assert w in t,(d,t);await k.shot(a,'shots/ny.png') if d[5:]=='12-31' else None
     assert not k.errs,k.errs;print('egg OK')
 asyncio.run(main())
