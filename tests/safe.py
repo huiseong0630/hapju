@@ -11,9 +11,9 @@ async def main():
     async def mk(n,nm,**kw): g=await k.join(n,nm,link,**kw);await g.click('#jf .b:not([type])');await W(g,1500);await shut(g);return g
     b=await mk(852,'주아');c=await mk(853,'도윤',dark=True,w=320);t=await a.evaluate("localStorage.getItem('hj-cur')")
     # 처음 쓸 때 약관 동의: 쓰던 글이 그대로 있고, 동의하면 바로 올라간다
-    await sql("delete from hj.agrees where user_id='00000000-0000-4000-8000-000000000852'");await b.reload();await W(b,2000);await shut(b)
+    await sql("delete from hj.agrees where user_id='00000000-0000-4000-8000-000000000852'");await b.reload();await W(b,2600);await shut(b);await W(b,500)
     async def board(g,p='자유'):
-      await g.click('nav [data-a=board]');await W(g,600);await g.locator('.fil .tape').nth(1).click();await W(g,600)
+      await W(g,500);await g.click('nav [data-a=board]');await W(g,600);await g.locator('.fil .tape').nth(1).click();await W(g,600)
     await board(b);await b.click('[data-a=post]');await b.fill('#pb','나쁜 글 @희성');await ok(b);await W(b,300);assert '이용약관' in await b.inner_text('#cl') and await b.input_value('#pb')=='나쁜 글 @희성' and not await sql('select id from public.posts');await k.shot(b,'shots/safe1.png')
     await b.click('[data-do=agree]');await W(b,1200);assert len(await sql('select id from public.posts'))==1 and '나쁜 글' in await b.inner_text('#v')
     await b.click('[data-a=post]');await b.fill('#pb','두 번째 글');await ok(b);await W(b,1200);assert len(await sql('select id from public.posts'))==2   # 다시 안 묻는다

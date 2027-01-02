@@ -16,8 +16,9 @@ async def main():
     b=await k.join(932,'주아',l,w=320,dark=True);await b.click('#jf .b');await W(b,900)
     d=await k.join(933,'남');await d.click('[data-a=newteam]');await d.fill('#xt','딴 밴드');await ok(d);await W(d,900);tk=await T(a)
     see=lambda: rpc(a,'hj_load',p_token=tk)
-    # 처음엔 나만
-    await b.click('#mef');assert await b.is_checked('#sc-phone-me');await b.fill('#fullName','김주아');await b.fill('#school','한빛고');await b.fill('#phone','010-0000-0000');await b.fill('#instagram','@jua..x');await ok(b);await W(b);assert '인스타그램' in await b.inner_text('#cl')
+    # 전에 가입해서 아직 안 고른 사람: 나만 보인다
+    await rpc(b,'hj_save_profile',p_name='주아',p_photo='',p_data={'scope':{}});await b.reload();await W(b,1500)
+    await b.click('#mef');assert not await b.locator('[name=sc-phone]:checked').count() and await b.locator('[name=sc-phone]').count()==2;await b.fill('#fullName','김주아');await b.fill('#school','한빛고');await b.fill('#phone','010-0000-0000');await b.fill('#instagram','@jua..x');await ok(b);await W(b);assert '인스타그램' in await b.inner_text('#cl')
     await b.fill('#instagram','@jua_test');await b.locator('.scp').first.scroll_into_view_if_needed();await k.shot(b,'shots/s1.png');assert await b.evaluate('document.documentElement.scrollWidth===innerWidth');await ok(b);await W(b,900)
     s=json.dumps((await see())[1],ensure_ascii=False);assert not any(x in s for x in ['010-0000','한빛고','jua_test','scope']),'나만'
     assert (await rpc(d,'hj_find',p_name='주아'))[1]==[]
@@ -28,7 +29,7 @@ async def main():
     await a.click('[data-a=contacts]');t=await a.inner_text('#cts');assert '010-0000-0000' in t and '@jua_test' in t;await a.fill('#cq','희성');await W(a,200);assert '주아' not in await a.inner_text('#cts');await a.fill('#cq','한빛');await W(a,200);assert '주아' in await a.inner_text('#cts');await k.shot(a,'shots/s2.png');await a.click('#sheet [data-do=close]')
     await a.click('.tapme:has-text("주아")');t=await a.inner_text('#sheet');assert '김주아' in t and '@jua_test' in t;await a.click('#sheet [data-do=close]')
     # 모두: 정확한 이름으로만 찾는다. 모두로 연 항목만
-    await scope(b,instagram='all');r=(await rpc(d,'hj_find',p_name='주아'))[1];assert r==[{'name':'주아','info':{'instagram':'jua_test'}}],r
+    await scope(b,instagram='all');r=(await rpc(d,'hj_find',p_name='주아'))[1];assert len(r)==1 and r[0]['name']=='주아' and r[0]['info']=={'instagram':'jua_test'} and set(r[0])=={'name','info','pid','photo'},r
     assert (await rpc(d,'hj_find',p_name='주'))[1]==[] and (await rpc(d,'hj_find',p_name='%'))[1]==[] and (await rpc(d,'hj_find',p_name='김주아'))[1]==[]
     await scope(b,info='all');await tab(d,'band');await d.click('[data-a=find]');await d.fill('#fq','김주아');await ok(d);await W(d);t=await d.inner_text('#fr');assert '한빛고' in t and '010-0000' not in t;await k.shot(d,'shots/s3.png');await d.fill('#fq','없는사람');await ok(d);await W(d);assert '찾은 사람이 없어요' in await d.inner_text('#fr');await d.click('#sheet [data-do=close]')
     # 로그인 안 한 사람, 엉뚱한 값, 예전 앱(공개 범위 없이 저장)

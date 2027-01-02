@@ -44,8 +44,8 @@ async def main():
         aid = await a.evaluate("localStorage.getItem('hj-cur')")
         shared = await rpc(b, 'hj_load', p_token=aid)
         assert any(m['name']=='리듬' and m['part']=='드럼' for m in shared['people'])
-        assert '010-0000-0000' not in json.dumps(shared)
-        assert '테스트사용자' not in json.dumps(shared, ensure_ascii=False)
+        # 가입할 때 고른 '내 밴드만'대로 같은 밴드 사람한테 보인다
+        assert '010-0000-0000' in json.dumps(shared) and '테스트사용자' in json.dumps(shared, ensure_ascii=False)
         assert 'school' not in (await rpc(b, 'hj_me'))['profile']
         for key, value, err in [('age','13','bad_age'), ('phone','wrong','bad_phone'), ('part','unknown','bad_profile')]:
             failed = await rpc(a, 'hj_save_profile', p_name='새이름', p_photo='', p_data={key:value})
